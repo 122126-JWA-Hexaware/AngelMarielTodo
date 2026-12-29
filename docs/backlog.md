@@ -15,5 +15,29 @@
 
 ## Coding
 - TBD
+- Create Components
+    - Header
+    - Footer
+    - Log in Form
+    - Task List 
+    - Task Item
+    - Subtask List
+    - Subtask Item
+- Log In Form
+- Log In Form Validation
+- CSS
+- Todo
+  - Todo Creation
+  - Todo Deletion
+  - Todo Edit
+  - Todo Display
+  - Todo Marking Completed/Unfinished
+- Sub task
+  - Sub task Todo Creation
+  - Sub task Todo Deletion
+    - If the main task gets deleted, it needs cascading deletion logic
+  - Sub task Todo Edit
+  - Sub task Todo Display
+  - Sub task Todo Marking Completed/Unfinished
 
 
