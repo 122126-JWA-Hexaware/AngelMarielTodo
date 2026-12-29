@@ -1,5 +1,4 @@
-API Specification: 
-
+# API Specifications
 - POST /api/auth/register (register new user information):   
 - POST /api/auth/login (sends login credentials):  
 - POST /api/auth/todos (server creates a new todo)  
