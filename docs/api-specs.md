@@ -1,325 +1,244 @@
 # API Specifications
 API Specification: A list of endpoints (e.g., POST /api/auth/register, GET /api/todos) including expected payloads.
-POST /api/auth/register
+# Todo List API Spec
 
-\- Request body:
+> **Note:** All `/api/todos` endpoints require a Bearer JWT in the `Authorization` header:  
+> `Authorization: Bearer <jwt>`
 
+---
+
+## Auth
+
+### `POST /api/auth/register`
+Register a new user.
+
+- **Request body:**
+  ```json
   { "username": "rainFrog", "password": "secretPassword123" }
-
-\- Response 201 Created:
-
+  ```
+- **Response `201 Created`:**
+  ```json
   {
-
-    "user\_id": 1,
-
+    "user_id": 1,
     "username": "rainFrog",
-
-    "token": "\<jwt\>"
-
+    "token": "<jwt>"
   }
+  ```
+- **Error responses:**
+  - `400 Bad Request` — missing/invalid username or password
+  - `409 Conflict` — username already taken
 
-\- Error responses:
+### `POST /api/auth/login`
+Authenticate an existing user.
 
-  \- 400 Bad Request (missing/invalid username or password)
-
-  \- 409 Conflict (username already taken)
-
-POST /api/auth/login
-
-\- Request body:
-
+- **Request body:**
+  ```json
   { "username": "rainFrog", "password": "myPassword123" }
-
-\- Response 200 OK:
-
+  ```
+- **Response `200 OK`:**
+  ```json
   {
-
-    "user\_id": 1,
-
+    "user_id": 1,
     "username": "rainFrog",
-
-    "token": "\<jwt\>"
-
+    "token": "<jwt>"
   }
+  ```
+- **Error responses:**
+  - `400 Bad Request` — missing username or password
+  - `401 Unauthorized` — invalid username or password
 
-\- Error responses:
+---
 
-  \- 400 Bad Request (missing username or password)
+## Todos
 
-  \- 401 Unauthorized (invalid username or password)
+### `POST /api/todos`
+Create a new todo.
 
-POST /api/todos (server creates a new todo)
-
-\- Auth: Bearer JWT required
-
-\- Request body:
-
+- **Auth:** Bearer JWT required
+- **Request body:**
+  ```json
   { "title": "Pick up groceries" }
-
+  ```
+  ```json
   { "title": "Pick up groceries", "notes": "Milk, eggs, and bread" }
-
-\- Response 201 Created:
-
+  ```
+- **Response `201 Created`:**
+  ```json
   {
-
-    "todo\_id": 12,
-
+    "todo_id": 12,
     "title": "Pick up groceries",
-
     "notes": "Milk, eggs, and bread",
-
-    "is\_completed": false,
-
-    "subtasks": \[\]
-
+    "is_completed": false,
+    "subtasks": []
   }
+  ```
+- **Error responses:**
+  - `400 Bad Request` — missing/empty title or invalid field types
+  - `401 Unauthorized` — missing or invalid token
 
-\- Error responses:
+### `GET /api/todos`
+Retrieve all todos for the authenticated user.
 
-  \- 400 Bad Request (missing/empty title or invalid field types)
-
-  \- 401 Unauthorized (missing or invalid token)
-
-GET /api/todos (retrieve all todos)
-
-\- Auth: Bearer JWT required (Authorization: Bearer \<jwt\>)
-
-\- Request body: None
-
-\- Response 200 OK:
-
-  \[
-
+- **Auth:** Bearer JWT required
+- **Request body:** None
+- **Response `200 OK`:**
+  ```json
+  [
     {
-
-      "todo\_id": 1,
-
+      "todo_id": 1,
       "title": "Learn JavaScript",
-
       "notes": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua",
-
-      "is\_completed": false,
-
-      "subtasks": \[
-
+      "is_completed": false,
+      "subtasks": [
         {
-
           "title": "Understand Async calls",
-
           "notes": "Lorem ipsum",
-
-          "todo\_id": 1,
-
-          "subtask\_id": 1,
-
-          "is\_completed": false
-
+          "todo_id": 1,
+          "subtask_id": 1,
+          "is_completed": false
         },
-
         {
-
           "title": "Understand DOM manipulation",
-
           "notes": "Lorem ipsum",
-
-          "todo\_id": 1,
-
-          "subtask\_id": 2,
-
-          "is\_completed": true
-
+          "todo_id": 1,
+          "subtask_id": 2,
+          "is_completed": true
         }
-
-      \]
-
+      ]
     }
+  ]
+  ```
+- **Error responses:**
+  - `401 Unauthorized` — missing or invalid token
 
-  \]
+### `GET /api/todos/{todo_id}`
+Retrieve a specific todo by ID.
 
-\- Error responses:
-
-  \- 401 Unauthorized (missing or invalid token)
-
-GET /api/todos/{todo\_id} (retrieve information from todo with given id)
-
-\- Auth: Bearer JWT required (Authorization: Bearer \<jwt\>)
-
-\- Request body: None
-
-\- Response 200 OK:
-
+- **Auth:** Bearer JWT required
+- **Request body:** None
+- **Response `200 OK`:**
+  ```json
   {
-
-    "todo\_id": 1,
-
+    "todo_id": 1,
     "title": "Learn JavaScript",
-
     "notes": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua",
-
-    "is\_completed": false,
-
-    "subtasks": \[
-
+    "is_completed": false,
+    "subtasks": [
       {
-
         "title": "Understand Async calls",
-
         "notes": "Lorem ipsum",
-
-        "todo\_id": 1,
-
-        "subtask\_id": 1,
-
-        "is\_completed": false
-
+        "todo_id": 1,
+        "subtask_id": 1,
+        "is_completed": false
       }
-
-    \]
-
+    ]
   }
+  ```
+- **Error responses:**
+  - `400 Bad Request` — invalid `todo_id` format
+  - `401 Unauthorized` — missing or invalid token
+  - `404 Not Found` — todo not found or not owned by user
 
-\- Error responses:
+### `PATCH /api/todos/{todo_id}`
+Edit a specific todo by ID.
 
-  \- 400 Bad Request (invalid todo\_id format)
-
-  \- 401 Unauthorized (missing or invalid token)
-
-  \- 404 Not Found (todo not found or not owned by user)
-
-PATCH /api/todos/{todo\_id} (to edit specific todo with given id):
-
-\- Auth: Bearer JWT required (Authorization: Bearer \<jwt\>)
-
-\- Example payload:
-
-  { "is\_completed": true }
-
+- **Auth:** Bearer JWT required
+- **Example payloads:**
+  ```json
+  { "is_completed": true }
+  ```
+  ```json
   { "title": "Buy coffee beans" }
-
+  ```
+  ```json
   { "notes": "Whole bean, medium roast" }
-
-\- Response 200 OK:
-
+  ```
+- **Response `200 OK`:**
+  ```json
   {
-
-    "todo\_id": 1,
-
+    "todo_id": 1,
     "title": "Buy coffee beans",
-
     "notes": "Whole bean, medium roast",
-
-    "is\_completed": true,
-
-    "subtasks": \[\]
-
+    "is_completed": true,
+    "subtasks": []
   }
+  ```
+- **Error responses:**
+  - `400 Bad Request` — empty/invalid payload or invalid `todo_id` format
+  - `401 Unauthorized` — missing or invalid token
+  - `404 Not Found` — todo not found or not owned by user
 
-\- Error responses:
+### `DELETE /api/todos/{todo_id}`
+Delete a specific todo by ID.
 
-  \- 400 Bad Request (empty/invalid payload or invalid todo\_id format)
+- **Auth:** Bearer JWT required
+- **Request body:** None
+- **Response `204 No Content`:** (empty body)
+- **Error responses:**
+  - `400 Bad Request` — invalid `todo_id` format
+  - `401 Unauthorized` — missing or invalid token
+  - `404 Not Found` — todo not found or not owned by user
 
-  \- 401 Unauthorized (missing or invalid token)
+---
 
-  \- 404 Not Found (todo not found or not owned by user)
+## Subtasks
 
-DELETE /api/todos/{todo\_id} (to delete specific todo with given id):
+### `POST /api/todos/{todo_id}/subtasks`
+Create a subtask under a specific todo.
 
-\- Auth: Bearer JWT required (Authorization: Bearer \<jwt\>)
-
-\- Request body: None
-
-\- Response 204 No Content:
-
-  (empty body)
-
-\- Error responses:
-
-  \- 400 Bad Request (invalid todo\_id format)
-
-  \- 401 Unauthorized (missing or invalid token)
-
-  \- 404 Not Found (todo not found or not owned by user)
-
-POST /api/todos/{todo\_id}/subtasks:
-
-\- Auth: Bearer JWT required (Authorization: Bearer \<jwt\>)
-
-\- Example payload:
-
+- **Auth:** Bearer JWT required
+- **Example payload:**
+  ```json
   { "title": "Read async/await docs", "notes": "Try two small examples" }
-
-\- Response 201 Created:
-
+  ```
+- **Response `201 Created`:**
+  ```json
   {
-
-    "subtask\_id": 3,
-
-    "todo\_id": 1,
-
+    "subtask_id": 3,
+    "todo_id": 1,
     "title": "Read async/await docs",
-
     "notes": "Try two small examples",
-
-    "is\_completed": false
-
+    "is_completed": false
   }
+  ```
+- **Error responses:**
+  - `400 Bad Request` — missing/empty title, invalid field types, or invalid `todo_id` format
+  - `401 Unauthorized` — missing or invalid token
+  - `404 Not Found` — parent todo not found or not owned by user
 
-\- Error responses:
+### `PATCH /api/todos/{todo_id}/subtasks/{subtask_id}`
+Edit a specific subtask.
 
-  \- 400 Bad Request (missing/empty title, invalid field types, or invalid todo\_id format)
-
-  \- 401 Unauthorized (missing or invalid token)
-
-  \- 404 Not Found (parent todo not found or not owned by user)
-
-PATCH /api/todos/{todo\_id}/subtasks/{subtask\_id}:
-
-\- Auth: Bearer JWT required (Authorization: Bearer \<jwt\>)
-
-\- Example payload:
-
-  { "is\_completed": true }
-
+- **Auth:** Bearer JWT required
+- **Example payloads:**
+  ```json
+  { "is_completed": true }
+  ```
+  ```json
   { "title": "Summarize async/await examples", "notes": "Write two short snippets" }
-
-\- Response 200 OK:
-
+  ```
+- **Response `200 OK`:**
+  ```json
   {
-
-    "subtask\_id": 3,
-
-    "todo\_id": 1,
-
+    "subtask_id": 3,
+    "todo_id": 1,
     "title": "Summarize async/await examples",
-
     "notes": "Write two short snippets",
-
-    "is\_completed": true
-
+    "is_completed": true
   }
+  ```
+- **Error responses:**
+  - `400 Bad Request` — empty/invalid payload or invalid `todo_id`/`subtask_id` format
+  - `401 Unauthorized` — missing or invalid token
+  - `404 Not Found` — todo or subtask not found, mismatched IDs, or not owned by user
 
-\- Error responses:
+### `DELETE /api/todos/{todo_id}/subtasks/{subtask_id}`
+Delete a specific subtask.
 
-  \- 400 Bad Request (empty/invalid payload or invalid todo\_id/subtask\_id format)
-
-  \- 401 Unauthorized (missing or invalid token)
-
-  \- 404 Not Found (todo or subtask not found, mismatched IDs, or not owned by user)
-
-DELETE /api/todos/{todo\_id}/subtasks/{subtask\_id}
-
-\- Auth: Bearer JWT required (Authorization: Bearer \<jwt\>)
-
-\- Request body: None
-
-\- Response 204 No Content:
-
-  (empty body)
-
-\- Error responses:
-
-  \- 400 Bad Request (invalid subtask\_id format)
-
-  \- 401 Unauthorized (missing or invalid token)
-
-  \- 404 Not Found (subtask not found or not owned by user)
+- **Auth:** Bearer JWT required
+- **Request body:** None
+- **Response `204 No Content`:** (empty body)
+- **Error responses:**
+  - `400 Bad Request` — invalid `todo_id` or `subtask_id` format
+  - `401 Unauthorized` — missing or invalid token
+  - `404 Not Found` — todo or subtask not found, or not owned by user
