@@ -1,48 +1,39 @@
 # ERD
 
+## Data Base Schema
+Below shows the schema of the database of our to do application. Each User has a user_id, username, and password. Every User owns a list of Todos that they created and can alter (CRUD functionality). Each Todo has a todo_id, title, notes, an isCompleted boolean, and contains a list of Subtasks. Each Subtask contains similar information to a Todo: a todo_id, a subtask_id, title, notes, and an isCompleted boolean.
+
 ## Entity Relationship Diagram
 
 ```mermaid
-flowchart TD
-  USER[USER]
-  TODO[TODO]
-  SUBTASK[SUBTASK]
+erDiagram
+  USER ||--o{ TODO: OWNS
+  TODO ||--o{ SUBTASK: CONTAINS
+  
 
-  OWNS{OWNS}
-  CONTAINS{CONTAINS}
+  USER{
+    int user_id
+    string username
+    string password
+  }
 
-  USER --- OWNS
-  OWNS --- |N| TODO
-  TODO --- CONTAINS
-  CONTAINS --- |N| SUBTASK
+  TODO {
+    int todo_id
+    string title
+    sting notes
+    boolean isCompleted
+  }
 
-  U1(["<u>user_id</u>"])
-  U2(["username"])
-  U3(["password"])
+  SUBTASK {
+    int todo_id
+    int subtask_id
+    string title
+    sting notes
+    boolean isCompleted
+  }
 
-  T1(["<u>todo_id</u>"])
-  T2(["title"])
-  T3(["notes"])
-
-  S1(["<u>todo_id</u>"])
-  S2(["<u>id</u>"])
-  S3(["title"])
-  S4(["notes"])
-
-  USER --- U1
-  USER --- U2
-  USER --- U3
-
-  TODO --- T1
-  TODO --- T2
-  TODO --- T3
-
-  SUBTASK --- S1
-  SUBTASK --- S2
-  SUBTASK --- S3
-  SUBTASK --- S4
 ```
 
 ## Relationship Explanation
-- USER - OWNS - TODO: a single User can own many (N) Todos
-- TODO - HAS - SUBTASK: a single Todo can have many (N) Subtasks
+- USER - OWNS - TODO: a single User can own many (N) Todos. It is a one to many relationship for the User; it is a many to one relationship for the Todos.
+- TODO - HAS - SUBTASK: a single Todo can have many (N) Subtasks. It is a one to many relationship for the Todo; it is a many to one relationship for the Subtask.
