@@ -323,4 +323,3 @@ DELETE /api/todos/{todo\_id}/subtasks/{subtask\_id}
   \- 401 Unauthorized (missing or invalid token)
 
   \- 404 Not Found (subtask not found or not owned by user)
-- DELETE /api/todos/{todo\_id}/subtasks/{subtask\_id}
