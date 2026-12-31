@@ -2,5 +2,8 @@ nav {
     display: flex;
     justify-content: space-between;
     border-bottom: 1px solid #ccc;
-    padding: 12px 0
+    padding: 12px 12px;
+    background-color: cadetblue;
+    color: white;
+    box-sizing: border-box;
 }
