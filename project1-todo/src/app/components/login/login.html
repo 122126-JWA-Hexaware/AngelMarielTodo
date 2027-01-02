@@ -1,7 +1,7 @@
 <div class="login-container">
   <h1>Welcome</h1>
   <p class="subtitle">Please log in to access your to do list.</p>
-  <form>
+  <form (ngSubmit)="login()">
     <div>
       <label for="username">Username:</label>
       <input type="text" id="username" name="username" placeholder="Enter your username" required />
@@ -19,3 +19,7 @@
     <button type="submit">Login</button>
   </form>
 </div>
+
+@if (error()) {
+ <p style="color: crimson;">{{ error() }}</p>
+}
